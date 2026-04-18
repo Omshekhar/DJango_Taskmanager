@@ -1,0 +1,53 @@
+{% extends 'tasks/main.html' %} {% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="display-6">Data Insights</h2>
+  <a href="{% url 'tasks' %}" class="btn btn-outline-secondary">Back to List</a>
+</div>
+
+<div class="row">
+  <div class="col-md-7">
+    <div class="card shadow-sm border-0 p-3">
+      <h5 class="card-title text-center">Task Distribution by Priority</h5>
+      <canvas id="priorityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0 p-3 bg-dark text-white">
+      <h5>Quick Stats</h5>
+      <hr />
+      <p>Total Managed: <strong>{{ total }}</strong></p>
+      <p>Completed: <strong>{{ completed }}</strong></p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('priorityChart').getContext('2d');
+  const priorityChart = new Chart(ctx, {
+      type: 'doughnut', // You can change this to 'bar' or 'pie'
+      data: {
+          labels: {{ labels|safe }},
+          datasets: [{
+              label: 'Tasks',
+              data: {{ counts|safe }},
+              backgroundColor: [
+                  '#ff6384', // High
+                  '#36a2eb', // Medium
+                  '#ffce56'  // Low
+              ],
+              borderWidth: 1
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              legend: { position: 'bottom' }
+          }
+      }
+  });
+</script>
+
+{% endblock %}

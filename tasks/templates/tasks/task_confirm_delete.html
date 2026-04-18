@@ -1,0 +1,12 @@
+{% extends 'tasks/main.html' %} {% block content %}
+<div class="card shadow mx-auto" style="max-width: 500px">
+  <div class="card-body text-center">
+    <p>Are you sure you want to delete: <strong>"{{task}}"</strong>?</p>
+    <form method="POST">
+      {% csrf_token %}
+      <a href="{% url 'tasks' %}" class="btn btn-secondary">Cancel</a>
+      <input class="btn btn-danger" type="submit" value="Delete" />
+    </form>
+  </div>
+</div>
+{% endblock %}

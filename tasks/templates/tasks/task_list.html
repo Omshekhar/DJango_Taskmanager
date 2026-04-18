@@ -1,0 +1,99 @@
+{% extends 'tasks/main.html' %} {% block content %}
+<div class="card shadow">
+  <div
+    class="card-header bg-primary text-white d-flex justify-content-between align-items-center"
+  >
+    <h1 class="mb-0">Hello {{request.user|title}}</h1>
+    <form action="{% url 'logout' %}" method="post" class="m-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+    </form>
+  </div>
+  <div class="card-body">
+    <h3>You have <i>{{count}}</i> incomplete task{{count|pluralize:"s"}}</h3>
+    <div class="d-flex gap-2 mb-3">
+      <span class="badge bg-danger"
+        >High Priority: {{high_priority_count}}</span
+      >
+      <span class="badge bg-secondary">Total Pending: {{count}}</span>
+    </div>
+    <div class="row mb-4 mt-3">
+      <div class="col-md-8">
+        <form method="GET" class="d-flex">
+          <input
+            type="text"
+            name="search-area"
+            value="{{search_input}}"
+            class="form-control me-2"
+            placeholder="Search tasks..."
+          />
+          <button type="submit" class="btn btn-outline-primary">Search</button>
+        </form>
+      </div>
+      <div class="col-md-4 text-end">
+        <a href="{% url 'task-create' %}" class="btn btn-primary w-100"
+          >+ Add Task</a
+        >
+      </div>
+    </div>
+    <table class="table table-hover mt-4">
+      <thead class="table-dark">
+        <tr>
+          <th>Task</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td>{{task.title}}</td>
+          <td>
+            {% if task.priority == 'High' %}
+            <span class="badge bg-danger">{{task.priority}}</span>
+            {% elif task.priority == 'Medium' %}
+            <span class="badge bg-warning text-dark">{{task.priority}}</span>
+            {% else %}
+            <span class="badge bg-success">{{task.priority}}</span>
+            {% endif %}
+          </td>
+          <td>{{ task.complete|yesno:"Completed,Pending" }}</td>
+          <td>
+            <a
+              href="{% url 'task-update' task.id %}"
+              class="btn btn-sm btn-outline-primary"
+              >Edit</a
+            >
+            <a
+              href="{% url 'task-delete' task.id %}"
+              class="btn btn-sm btn-danger"
+              >Delete</a
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="">No tasks found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="mt-4 p-3 bg-white border rounded">
+      <h5><i class="bi bi-graph-up"></i> Data Insights</h5>
+      <ul class="list-group list-group-flush">
+        {% for item in priority_summary %}
+        <li
+          class="list-group-item d-flex justify-content-between align-items-center"
+        >
+          {{ item.priority }} Priority
+          <span class="badge bg-primary rounded-pill">{{ item.total }}</span>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No data available yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
